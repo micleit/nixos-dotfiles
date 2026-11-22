@@ -4,9 +4,7 @@
   pkgs,
   inputs,
   ...
-}:
-
-{
+}: {
   imports = [
     ./hardware-configuration.nix
     # Other system-wide modules
@@ -18,7 +16,7 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.consoleMode = "1";
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.supportedFilesystems = [ "fuse" ];
+  boot.supportedFilesystems = ["fuse"];
 
   # Silent Boot / Plymouth
   boot.consoleLogLevel = 0;
@@ -73,7 +71,7 @@
       21118
       21119
     ];
-    allowedUDPPorts = [ 21116 ];
+    allowedUDPPorts = [21116];
   };
 
   # ============================================================================
@@ -106,13 +104,22 @@
   services.sunshine = {
     enable = true;
     autoStart = true;
-    capSysAdmin = true;
+    capSysAdmin = false;
     openFirewall = true;
+    package = pkgs.sunshine.override {cudaSupport = true;};
   };
 
   # Keep Sunshine running and auto-restart on any failure
   systemd.user.services.sunshine = {
-    wantedBy = [ "graphical-session.target" ];
+    wantedBy = ["graphical-session.target"];
+    environment = {
+      LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+      LIBVA_DRIVER_NAME = "nvidia";
+      GBM_BACKEND = "nvidia-drm";
+      __GLX_VENDOR_LIBRARY_NAME = "nvidia";
+      __EGL_VENDOR_LIBRARY_FILENAMES = "/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json";
+      CUDA_PATH = "/run/opengl-driver";
+    };
     serviceConfig = {
       Restart = lib.mkForce "always";
       RestartSec = "5s";
@@ -127,7 +134,7 @@
       publish-addresses = true;
     };
   };
-  services.xserver.videoDrivers = [ "nvidia" ];
+  services.xserver.videoDrivers = ["nvidia"];
 
   hardware.graphics = {
     enable = true;
@@ -189,6 +196,8 @@
     linger = true;
     extraGroups = [
       "wheel"
+      "video"
+      "render"
       "optical"
       "storage"
       "cdrom"
@@ -204,11 +213,11 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILUGAfMHR2crHkfh6Wo73N0NW7w5VdBk476kEvF4QBxu mic@optiplex-server" # optiplex-server
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHgcQZ2TjpwiJAeeOUAywqpZ+xSxIYjeN7FBn0w59zHP mic@acer-nixos" # acer
     ];
-
   };
 
   programs.zsh.enable = true; # System level enable
 
+  security.sudo.wheelNeedsPassword = false;
   security.sudo.extraConfig = "Defaults pwfeedback";
   security.polkit.enable = true;
   security.pam.services.login.enableGnomeKeyring = true;
@@ -231,9 +240,9 @@
     vulkan-tools
   ];
   programs.appimage = {
-  enable = true;
-  binfmt = true;
-};
+    enable = true;
+    binfmt = true;
+  };
 
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
