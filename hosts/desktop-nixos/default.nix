@@ -4,7 +4,8 @@
   pkgs,
   inputs,
   ...
-}: {
+}:
+{
   imports = [
     ./hardware-configuration.nix
     # Other system-wide modules
@@ -16,7 +17,7 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.consoleMode = "1";
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.supportedFilesystems = ["fuse"];
+  boot.supportedFilesystems = [ "fuse" ];
 
   # Silent Boot / Plymouth
   boot.consoleLogLevel = 0;
@@ -61,6 +62,7 @@
   services.devmon.enable = true;
   services.gvfs.enable = true;
   services.udisks2.enable = true;
+  zramSwap.enable = true;
 
   networking.firewall = {
     enable = true;
@@ -71,7 +73,7 @@
       21118
       21119
     ];
-    allowedUDPPorts = [21116];
+    allowedUDPPorts = [ 21116 ];
   };
 
   # ============================================================================
@@ -106,12 +108,15 @@
     autoStart = true;
     capSysAdmin = false;
     openFirewall = true;
-    package = pkgs.sunshine.override {cudaSupport = true;};
+    package = (pkgs.sunshine.override { cudaSupport = true; }).overrideAttrs (old: {
+      enableParallelBuilding = false;
+      makeFlags = (old.makeFlags or [ ]) ++ [ "-j4" ];
+    });
   };
 
   # Keep Sunshine running and auto-restart on any failure
   systemd.user.services.sunshine = {
-    wantedBy = ["graphical-session.target"];
+    wantedBy = [ "graphical-session.target" ];
     environment = {
       LD_LIBRARY_PATH = "/run/opengl-driver/lib";
       LIBVA_DRIVER_NAME = "nvidia";
@@ -134,7 +139,7 @@
       publish-addresses = true;
     };
   };
-  services.xserver.videoDrivers = ["nvidia"];
+  services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.graphics = {
     enable = true;
