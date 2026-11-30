@@ -60,5 +60,6 @@
     pciutils
     usbutils
     ethtool
+    codex
   ];
 }

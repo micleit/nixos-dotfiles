@@ -68,10 +68,9 @@
   };
 
   # Generate completion file specifically for Zsh
-  xdg.configFile."zsh/completions/_sesh".source =
-    pkgs.runCommand "sesh-completion" { } ''
-      ${pkgs.sesh}/bin/sesh completion zsh > $out
-    '';
+  xdg.configFile."zsh/completions/_sesh".source = pkgs.runCommand "sesh-completion" { } ''
+    ${pkgs.sesh}/bin/sesh completion zsh > $out
+  '';
 
   # Update zoxide integration for Zsh
   programs.zoxide = {
@@ -114,6 +113,7 @@
       curl
       gnumake
       sesh
+      codex
 
       # Dev
       nil

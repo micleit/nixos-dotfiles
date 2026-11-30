@@ -56,10 +56,9 @@
   };
 
   # Generate completion file for sesh
-  xdg.configFile."zsh/completions/_sesh".source =
-    pkgs.runCommand "sesh-completion" { } ''
-      ${pkgs.sesh}/bin/sesh completion zsh > $out
-    '';
+  xdg.configFile."zsh/completions/_sesh".source = pkgs.runCommand "sesh-completion" { } ''
+    ${pkgs.sesh}/bin/sesh completion zsh > $out
+  '';
 
   programs.zoxide = {
     enable = true;
@@ -97,6 +96,7 @@
     unzip
     curl
     sesh
+    codex
 
     # Nix formatting
     nixfmt
