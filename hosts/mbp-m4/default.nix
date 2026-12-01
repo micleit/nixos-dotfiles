@@ -70,7 +70,6 @@
     "sf-symbols"
     "font-hack-nerd-font"
     "colemak-dh"
-    "docker-desktop" # Docker Desktop GUI
     "antigravity-ide"
     "sol"
     "localsend"
