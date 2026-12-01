@@ -242,11 +242,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793931631,
-        "narHash": "sha256-cafRWAiH9jEvMPZtOKQBZQJur1QNpzGPgGOScSMvkAE=",
+        "lastModified": 1796136475,
+        "narHash": "sha256-ihoYS7SAZ/mVZxQ/v351YaRjv4XI6j95mzg+xBIkGuM=",
         "owner": "micleit",
         "repo": "learnharness",
-        "rev": "0a8ffa5780c54562cd10ae902f061f3bdb96d6a4",
+        "rev": "bfdb5c2f8a588f51052360b00772c87a3260fed8",
         "type": "github"
       },
       "original": {

@@ -34,13 +34,16 @@
   ];
 
   # Allow the service to read ~/learnharness directly and via its own home
-  systemd.services.learnharness.serviceConfig = {
-    ProtectHome = lib.mkForce "read-only";
-    ReadOnlyPaths = [
-      "-/home/mic/learnharness"
-    ];
-    BindReadOnlyPaths = [
-      "-/home/mic/learnharness:/var/lib/learnharness/learnharness"
-    ];
+  systemd.services.learnharness = {
+    environment.LH_ALLOWED_HOSTS = "learn.53729123.xyz,learnharness.53729123.xyz";
+    serviceConfig = {
+      ProtectHome = lib.mkForce "read-only";
+      ReadOnlyPaths = [
+        "-/home/mic/learnharness"
+      ];
+      BindReadOnlyPaths = [
+        "-/home/mic/learnharness:/var/lib/learnharness/learnharness"
+      ];
+    };
   };
 }
