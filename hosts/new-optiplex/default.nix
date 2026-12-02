@@ -19,6 +19,7 @@
     ../../modules/systems/server/nixflix.nix
     ../../modules/systems/server/pia-vpn.nix
     ../../modules/systems/server/slskd.nix
+    ../../modules/systems/server/music-sync.nix
     ../../modules/systems/server/zennotes.nix
     ../../modules/systems/server/learnharness.nix
     inputs.self.nixosModules.substack-rss
@@ -215,7 +216,7 @@
   services.substack-rss = {
     enable = true;
     telegramBotTokenFile = "/var/secrets/telegram-substack-bot.env";
-    baseUrl = "https://substack.53729123.xyz";
+    baseUrl = "https://substack.micleit.me";
   };
 
   system.stateVersion = "26.05";

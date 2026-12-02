@@ -392,14 +392,14 @@ Internet → Cloudflare (DNS + SSL) → Cloudflare Tunnel (outbound connection) 
 - ✅ Works on any internet connection
 
 **Current Setup**:
-- **Domain**: 53729123.xyz (registered on Porkbun, nameservers point to Cloudflare)
+- **Domain**: micleit.me (nameservers point to Cloudflare)
 - **Tunnel token**: Stored in `/etc/cloudflared/tunnel.env` on optiplex-server
 - **Services**: 
-  - https://immich.53729123.xyz → http://127.0.0.1:2283
-  - https://nextcloud.53729123.xyz → http://127.0.0.1:80
-  - https://navidrome.53729123.xyz → http://127.0.0.1:4533
-  - https://vaultwarden.53729123.xyz → http://127.0.0.1:8222
-  - https://53729123.xyz → http://127.0.0.1:8080 (landing page)
+  - https://immich.micleit.me → http://127.0.0.1:2283
+  - https://nextcloud.micleit.me → http://127.0.0.1:80
+  - https://navidrome.micleit.me → http://127.0.0.1:4533
+  - https://vaultwarden.micleit.me → http://127.0.0.1:8222
+  - https://micleit.me → http://127.0.0.1:8080 (landing page)
 
 **Adding a New Service to the Tunnel**:
 
@@ -441,7 +441,7 @@ Internet → Cloudflare (DNS + SSL) → Cloudflare Tunnel (outbound connection) 
    - Public Hostname tab → Add a public hostname
    - Fill in:
      - Subdomain: `myservice`
-     - Domain: `53729123.xyz`
+     - Domain: `micleit.me`
      - Service Type: `HTTP`
      - Service URL: `http://127.0.0.1:9999`
    - Save
@@ -451,7 +451,7 @@ Internet → Cloudflare (DNS + SSL) → Cloudflare Tunnel (outbound connection) 
    journalctl -u cloudflared -n 5 | grep "Updated to new configuration"
    ```
 
-7. **Test**: Visit `https://myservice.53729123.xyz` in browser
+7. **Test**: Visit `https://myservice.micleit.me` in browser
 
 **Troubleshooting**:
 - Service returns 502 error → Check service is running: `systemctl status myservice`

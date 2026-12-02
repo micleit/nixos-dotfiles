@@ -10,7 +10,7 @@
   services.vaultwarden = {
     enable = true;
     config = {
-      domain = "https://vaultwarden.53729123.xyz";
+      domain = "https://vaultwarden.micleit.me";
       rocketAddress = "127.0.0.1";
       rocketPort = 8222;
       signupsAllowed = false;

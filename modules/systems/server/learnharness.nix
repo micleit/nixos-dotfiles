@@ -35,7 +35,7 @@
 
   # Allow the service to read ~/learnharness directly and via its own home
   systemd.services.learnharness = {
-    environment.LH_ALLOWED_HOSTS = "learn.53729123.xyz,learnharness.53729123.xyz";
+    environment.LH_ALLOWED_HOSTS = "learn.micleit.me,learnharness.micleit.me";
     serviceConfig = {
       ProtectHome = lib.mkForce "read-only";
       ReadOnlyPaths = [

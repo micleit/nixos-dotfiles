@@ -19,7 +19,7 @@
     config = {
       default_config = { };
       homeassistant = {
-        external_url = "https://ha.53729123.xyz";
+        external_url = "https://ha.micleit.me";
         internal_url = "http://127.0.0.1:8123";
       };
       http = {

@@ -6,7 +6,7 @@
 }:
 
 let
-  domain = "53729123.xyz";
+  domain = "micleit.me";
   tunnelName = "optiplex-server";
 in
 {

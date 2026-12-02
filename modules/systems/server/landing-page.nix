@@ -6,7 +6,7 @@
 }:
 
 let
-  domain = "53729123.xyz";
+  domain = "micleit.me";
   landingPageDir = pkgs.runCommand "landing-page" { } ''
         mkdir -p $out
         cat > $out/index.html <<'EOF'
@@ -15,7 +15,7 @@ let
         <head>
           <meta charset="UTF-8">
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>53729123.xyz</title>
+          <title>${domain}</title>
           <style>
             body {
               background-color: #282828; /* Gruvbox dark background */

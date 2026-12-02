@@ -30,7 +30,7 @@
           ZENNOTES_AUTH_TOKEN_FILE = "/data/auth-token";
           ZENNOTES_BEHIND_TLS = "1";
           ZENNOTES_PERSIST_SESSIONS = "1";
-          ZENNOTES_ALLOWED_ORIGINS = "https://zennotes.53729123.xyz,http://localhost:8484,http://127.0.0.1:8484,http://new-optiplex:8484";
+          ZENNOTES_ALLOWED_ORIGINS = "https://zennotes.micleit.me,http://localhost:8484,http://127.0.0.1:8484,http://new-optiplex:8484";
           ZENNOTES_MCP_ENABLED = "1";
           ZENNOTES_MCP_ACCESS = "write";
         };
