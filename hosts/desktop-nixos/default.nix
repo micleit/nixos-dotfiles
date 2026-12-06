@@ -18,6 +18,10 @@
   boot.loader.systemd-boot.consoleMode = "1";
   boot.loader.efi.canTouchEfiVariables = true;
   boot.supportedFilesystems = [ "fuse" ];
+  boot.kernelModules = [ "ntsync" ];
+  boot.kernel.sysctl = {
+    "vm.page-cluster" = 0;
+  };
 
   # Silent Boot / Plymouth
   boot.consoleLogLevel = 0;
@@ -263,7 +267,19 @@
     enable = true;
     gamescopeSession.enable = true;
   };
-  programs.gamemode.enable = true;
+  programs.gamemode = {
+    enable = true;
+    enableRenice = true;
+    settings = {
+      general = {
+        renice = 10;
+      };
+      custom = {
+        start = "${pkgs.tuned}/bin/tuned-adm profile latency-performance";
+        end = "${pkgs.tuned}/bin/tuned-adm profile balanced";
+      };
+    };
+  };
   programs.localsend.enable = true;
 
   # ============================================================================
