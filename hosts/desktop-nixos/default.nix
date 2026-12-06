@@ -21,6 +21,8 @@
   boot.kernelModules = [ "ntsync" ];
   boot.kernel.sysctl = {
     "vm.page-cluster" = 0;
+    "vm.swappiness" = 10;
+    "vm.compaction_proactiveness" = 0;
   };
 
   # Silent Boot / Plymouth
