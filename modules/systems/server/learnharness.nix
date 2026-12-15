@@ -31,10 +31,16 @@
     "d /var/lib/learnharness/learnharness 0755 learnharness learnharness -"
     "a+ /home/mic - - - - user:learnharness:--x,mask::--x"
     "A+ /home/mic/learnharness - - - - user:learnharness:r-X,default:user:learnharness:r-X"
+    # Coding-question tests sometimes invoke /usr/bin/python3 directly
+    "L+ /usr/bin/python3 - - - - ${pkgs.python3}/bin/python3"
   ];
 
   # Allow the service to read ~/learnharness directly and via its own home
   systemd.services.learnharness = {
+    path = with pkgs; [
+      python3
+      nodejs
+    ];
     environment.LH_ALLOWED_HOSTS = "learn.micleit.me,learnharness.micleit.me";
     serviceConfig = {
       ProtectHome = lib.mkForce "read-only";
