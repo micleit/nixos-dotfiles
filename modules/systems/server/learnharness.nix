@@ -40,8 +40,12 @@
     path = with pkgs; [
       python3
       nodejs
+      chromium
     ];
-    environment.LH_ALLOWED_HOSTS = "learn.micleit.me,learnharness.micleit.me";
+    environment = {
+      LH_ALLOWED_HOSTS = "learn.micleit.me,learnharness.micleit.me";
+      CHROME_PATH = lib.getExe pkgs.chromium;
+    };
     serviceConfig = {
       ProtectHome = lib.mkForce "read-only";
       ReadOnlyPaths = [
