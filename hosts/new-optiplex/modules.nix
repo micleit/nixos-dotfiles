@@ -1,7 +1,7 @@
 { inputs, pkgs, ... }:
 
 {
-  imports = [ ];
+  imports = [ ../../modules/systems/server/tembed-usage ];
 
   home-manager = {
     useGlobalPkgs = true;
