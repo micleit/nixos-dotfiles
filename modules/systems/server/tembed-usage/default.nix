@@ -37,6 +37,8 @@ in
       RestartSec = 15;
       UMask = "0077";
       PrivateTmp = true;
+      StateDirectory = "tembed-usage";
+      StateDirectoryMode = "0700";
       NoNewPrivileges = true;
       ProtectSystem = "strict";
       ReadWritePaths = [

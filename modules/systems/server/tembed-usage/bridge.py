@@ -3,7 +3,10 @@
 import argparse
 import concurrent.futures
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
+from decimal import Decimal, InvalidOperation
+from zoneinfo import ZoneInfo
+import hashlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import hmac
 import json
@@ -39,6 +42,67 @@ class Group:
     name: str
     short: Window = Window()
     week: Window = Window()
+    balance: int = -1  # Millionths, -1 unavailable, -2 unlimited.
+    account: str = ""
+
+
+def balance_of(credits):
+    if not credits:
+        return -1
+    if credits.get("unlimited"):
+        return -2
+    try:
+        value = Decimal(str(credits.get("balance")))
+        if value.is_finite() and 0 <= value < 10**10:
+            return int(value * 1000000)
+    except InvalidOperation:
+        pass
+    return -1
+
+
+class Ledger:
+    """Count observed decreases only. Never count a top-up as spending."""
+    def __init__(self, folder=None):
+        self.file = Path(folder)/"credits.json" if folder else None
+        self.state = {}
+        if self.file and self.file.exists():
+            self.state = json.loads(self.file.read_text())
+
+    def update(self, group, now):
+        if group.balance < 0:
+            return
+        day = datetime.fromtimestamp(now, ZoneInfo("America/Detroit")).date()
+        today = day.isoformat()
+        state = self.state
+        if state.get("account") != group.account:
+            state = {"account": group.account, "days": {}}
+        days = state["days"]
+        days.setdefault(today, 0)
+        gap = now - state.get("last", 0)
+        if 0 < gap <= 360 and "balance" in state:
+            days[today] += max(0, state["balance"] - group.balance)
+        else:
+            state["partial"] = today
+        state.update(last=now, balance=group.balance, today=today,
+                     days={k:v for k,v in days.items() if k >= (day-timedelta(days=7)).isoformat()})
+        self.state = state
+        if self.file:
+            temp = self.file.with_suffix(".tmp")
+            temp.write_text(json.dumps(state))
+            temp.replace(self.file)
+
+    def fields(self, group):
+        if group.balance < 0:
+            return [group.balance, -1, -1, 0] + [-1]*7
+        state = self.state
+        day = datetime.fromisoformat(state["today"]).date()
+        dates = [(day-timedelta(days=i)).isoformat() for i in range(7,-1,-1)]
+        full = [state["days"][d] for d in dates[:-1]
+                if d in state["days"] and d > state.get("partial", "")]
+        bars = [state["days"].get(d,-1) for d in dates[1:]]
+        cents = lambda n: (n+5000)//10000 if n >= 0 else -1
+        return [cents(group.balance), cents(bars[-1]), cents(sum(full)//len(full)) if full else -1,
+                int(state.get("partial") == state["today"]), *map(cents, bars)]
 
 
 def number(value, maximum):
@@ -50,7 +114,7 @@ def percent(value):
     return 0 if value <= 0 else 100 if value >= 100 else max(1, min(99, round(value)))
 
 
-def codex_group(limits):
+def codex_group(limits, account=""):
     if not limits or (limits.get("limit_id") or limits.get("limitId") or "codex") != "codex":
         return None
     windows = {}
@@ -62,7 +126,8 @@ def codex_group(limits):
             reset = timestamp(bucket.get("resets_at", bucket.get("resetsAt")))
             windows[minutes] = Window(percent(100 - used), reset)
     if windows:
-        return Group("Codex", windows.get(300, Window()), windows.get(10080, Window()))
+        return Group("Codex", windows.get(300, Window()), windows.get(10080, Window()),
+                     balance_of(limits.get("credits")), hashlib.sha256(account.encode()).hexdigest())
 
 
 def agy_groups(result):
@@ -163,7 +228,7 @@ def read_codex():
                     elif msg.get("id") == 1:
                         result = msg["result"]
                         group = codex_group((result.get("rateLimitsByLimitId") or {}).get("codex")
-                                            or result.get("rateLimits"))
+                                            or result.get("rateLimits"), result.get("accountId") or "")
                         if not group:
                             raise RuntimeError("No Codex subscription windows")
                         return group
@@ -174,7 +239,8 @@ def read_codex():
 
 class Feed:
     """Keep the polling schedule independent of clients and HTTP request volume."""
-    def __init__(self):
+    def __init__(self, folder=None):
+        self.ledger = Ledger(folder)
         self.groups = [[Group("Codex")], []]
         self.stamps = [0, 0]
         self.history = {}
@@ -182,6 +248,8 @@ class Feed:
 
     def record(self, index, result, now):
         with self.lock:
+            if index == 0:
+                self.ledger.update(result[0], now)
             self.groups[index] = result
             self.stamps[index] = now
             for group in result:
@@ -202,10 +270,13 @@ class Feed:
                       file=sys.stderr, flush=True)
             time.sleep(120)
 
-    def packet(self):
+    def packet(self, credits=False):
         with self.lock:
             now = int(time.time())
             fields = ["Q1", now, *self.stamps]
+            if credits:
+                fields[0] = "Q2"
+                fields.extend(self.ledger.fields(self.groups[0][0]))
             for i, groups in enumerate(self.groups):
                 for group in groups:
                     samples = self.history.get((i, group.name), {})
@@ -227,7 +298,7 @@ class Handler(BaseHTTPRequestHandler):
         if not hmac.compare_digest(auth, self.server.auth):
             self.send_error(401)
             return
-        packet = self.server.feed.packet()
+        packet = self.server.feed.packet(self.headers.get("X-Viewer-Version") == "2")
         self.send_response(200)
         self.send_header("Content-Type", "text/plain")
         self.send_header("Cache-Control", "private, no-store")
@@ -256,7 +327,7 @@ def main():
         raise SystemExit("Invalid viewer key")
     with HTTPServer(("127.0.0.1", 8798), Handler) as server:
         server.auth = b"Bearer " + key
-        server.feed = Feed()
+        server.feed = Feed(os.environ.get("STATE_DIRECTORY"))
         for i in range(2):
             threading.Thread(target=server.feed.poll, args=(i,), daemon=True).start()
         server.serve_forever()
