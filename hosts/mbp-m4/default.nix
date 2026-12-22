@@ -78,6 +78,7 @@
     "zennotes/tap/zennotes"
     "rstudio"
     "moonlight"
+    "steipete/tap/codexbar"
   ];
   homebrew.brews = [
     "switchaudio-osx"

@@ -89,6 +89,24 @@
   };
 
   virtualisation.docker.enable = true;
+  # Build this local image with tools/anki/Dockerfile in the RSVP Nano checkout.
+  virtualisation.oci-containers.containers.rsvp-anki = {
+    image = "rsvp-anki:25.9.4";
+    pull = "never";
+    user = "1000:100";
+    environment.TZ = config.time.timeZone;
+    ports = [ "127.0.0.1:8766:8766" ];
+    volumes = [ "/var/lib/rsvp-anki:/data" ];
+    extraOptions = [
+      "--init"
+      "--read-only"
+      "--tmpfs=/tmp:rw,nosuid,nodev,size=256m"
+      "--cap-drop=ALL"
+      "--security-opt=no-new-privileges"
+      "--shm-size=128m"
+    ];
+  };
+  systemd.tmpfiles.rules = [ "d /var/lib/rsvp-anki 0700 mic users -" ];
   services.openssh.enable = true;
   services.tailscale.enable = true;
 
