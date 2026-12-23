@@ -260,6 +260,22 @@
     binfmt = true;
   };
 
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      stdenv.cc.cc.lib
+      zlib
+      libglvnd
+      wayland
+      libxkbcommon
+      libx11
+      libxcursor
+      libxfixes
+      libxrender
+      libxcb
+    ];
+  };
+
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
     LIBVA_DRIVER_NAME = "nvidia";

@@ -69,6 +69,7 @@
         moonlight-qt
         protontricks
         deadlock-mod-manager
+        (pkgs.callPackage ../../pkgs/hyperline/package.nix { })
         orca-slicer
         eden
       ];
