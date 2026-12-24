@@ -14,6 +14,7 @@
       imports = [
         ../../home/mic/default.nix
         ../../modules/systems/darwin/darwin.nix
+        ../../modules/systems/darwin/android-emulator.nix
         ../../modules/home/shell.nix
         ../../modules/home/terminal.nix
         ../../modules/home/neovim.nix

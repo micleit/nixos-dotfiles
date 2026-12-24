@@ -79,6 +79,7 @@
     "rstudio"
     "moonlight"
     "steipete/tap/codexbar"
+    "android-commandlinetools"
   ];
   homebrew.brews = [
     "switchaudio-osx"
